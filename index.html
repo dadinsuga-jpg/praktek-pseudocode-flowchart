@@ -1,0 +1,2101 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Algoritma, Pseudocode &amp; Flowchart</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f6fbff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .fc-canvas {
+            position: relative;
+            border: 2px dashed #bcd4e6;
+            border-radius: 12px;
+            min-height: 680px;
+            overflow: hidden;
+            background: #f8fbff;
+            transition: height 0.2s ease;
+            touch-action: pan-y;
+            width: 100%;
+        }
+
+        .fc-symbol {
+            position: absolute;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 12px;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+            border: 2px solid #3b82f6;
+            min-width: 80px;
+            min-height: 40px;
+            padding: 8px;
+            z-index: 2;
+        }
+
+        .fc-symbol:active {
+            cursor: grabbing;
+        }
+
+        .fc-symbol.selected {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3);
+        }
+
+        .symbol-text {
+            width: 100%;
+            min-height: 18px;
+            outline: none;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+            pointer-events: none;
+        }
+
+        .symbol-text.editing {
+            pointer-events: auto;
+            background: rgba(255, 255, 255, .55);
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .terminator {
+            border-radius: 50px;
+            background: #dbeafe;
+        }
+
+        .process {
+            border-radius: 4px;
+            background: #fef9c3;
+        }
+
+        .decision {
+            background: #fde68a;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            min-width: 100px;
+            min-height: 80px;
+        }
+
+        .io-symbol {
+            background: #e0f2fe;
+            transform: skewX(-10deg);
+        }
+
+        .io-symbol .symbol-text {
+            transform: skewX(10deg);
+        }
+
+        .document-symbol {
+            background: #dcfce7;
+            border-radius: 4px 4px 14px 14px;
+            overflow: hidden;
+        }
+
+        .preparation-symbol {
+            background: #f3e8ff;
+            clip-path: polygon(18% 0%, 82% 0%, 100% 50%, 82% 100%, 18% 100%, 0% 50%);
+            min-width: 110px;
+            min-height: 56px;
+        }
+
+        .connector-symbol {
+            background: #fee2e2;
+            border-radius: 999px;
+            min-width: 54px;
+            min-height: 54px;
+            width: 62px;
+            height: 62px;
+        }
+
+        .database-symbol {
+            background: #e0e7ff;
+            border-radius: 50% / 14%;
+            min-width: 105px;
+            min-height: 64px;
+        }
+
+        .multi-document-symbol {
+            background: #dcfce7;
+            border-radius: 4px 4px 14px 14px;
+            box-shadow: -8px 8px 0 rgba(34, 197, 94, .18);
+            overflow: hidden;
+        }
+
+        .manual-input-symbol {
+            background: #ffedd5;
+            clip-path: polygon(0 22%, 100% 0, 100% 100%, 0% 100%);
+            min-width: 118px;
+            min-height: 54px;
+        }
+
+        .text-label {
+            background: transparent !important;
+            border: 1.5px dashed #94a3b8;
+            color: #334155;
+            min-width: 48px;
+            min-height: 26px;
+            padding: 3px 6px;
+            z-index: 3;
+            cursor: grab;
+        }
+
+        .text-label .symbol-text {
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .text-label.selected {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .text-label .resize-handle {
+            width: 14px;
+            height: 14px;
+            bottom: -7px;
+            right: -7px;
+        }
+
+        .arrow-line {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .resize-handle {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid white;
+            border-radius: 50%;
+            bottom: -9px;
+            right: -9px;
+            cursor: se-resize;
+            touch-action: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+        }
+
+        .fc-symbol:not(.selected) .resize-handle {
+            display: none;
+        }
+
+
+        .connector-point {
+            position: absolute;
+            width: 13px;
+            height: 13px;
+            background: #ffffff;
+            border: 2px solid #2563eb;
+            border-radius: 999px;
+            z-index: 8;
+            cursor: crosshair;
+            display: none;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .22);
+        }
+
+        .fc-symbol.selected .connector-point,
+        .fc-symbol.show-connectors .connector-point {
+            display: none;
+        }
+
+        .connector-point:hover,
+        .connector-point.active-point {
+            background: #facc15;
+            border-color: #d97706;
+            transform: scale(1.18);
+        }
+
+        .connector-point[data-side="top"] {
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .connector-point[data-side="right"] {
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .connector-point[data-side="bottom"] {
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .connector-point[data-side="left"] {
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 72px;
+            z-index: 30;
+        }
+
+        @media (max-width: 640px) {
+            .fc-canvas {
+                min-height: 560px;
+            }
+
+            .toolbar {
+                top: 96px;
+            }
+
+            .fc-symbol {
+                font-size: 11px;
+            }
+        }
+
+        .tab-btn {
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .analysis-good {
+            border-left: 4px solid #22c55e;
+            background: #f0fdf4;
+        }
+
+        .analysis-fix {
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+        }
+
+        .analysis-suggest {
+            border-left: 4px solid #3b82f6;
+            background: #eff6ff;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .feature-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Tampilan baru mengikuti referensi */
+        body {
+            color: #173b5f;
+            background: #eaf6ff !important;
+        }
+
+        .top-nav {
+            min-height: 48px;
+            box-shadow: 0 1px 6px rgba(20, 80, 130, .08);
+        }
+
+        .brand-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: #4b91dc;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 8px;
+        }
+
+        .brand-title {
+            color: #1f5d93;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .tab-btn {
+            border-radius: 999px;
+            color: #1f5d93 !important;
+            font-size: 12px;
+            padding: 7px 14px !important;
+        }
+
+        .tab-btn.active {
+            background: #4b91dc !important;
+            color: white !important;
+        }
+
+        .hero-wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 52px 16px 44px;
+            text-align: center;
+        }
+
+        .hero-title {
+            color: #245e8f;
+            font-size: 42px;
+            line-height: 1.12;
+            font-weight: 800;
+            letter-spacing: -.5px;
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            color: #3d5f7e;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 560px;
+            margin: 0 auto 38px;
+        }
+
+        .home-card {
+            background: #fff;
+            border: 1px solid #e8f0f7;
+            border-radius: 12px;
+            min-height: 118px;
+            text-align: left;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(25, 85, 135, .05);
+        }
+
+        .home-card.active-card {
+            border-color: #ffd96b;
+            box-shadow: 0 6px 18px rgba(228, 170, 20, .13);
+        }
+
+        .icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 13px;
+        }
+
+        .icon-blue {
+            background: #e1f0ff;
+            color: #3387d8;
+        }
+
+        .icon-yellow {
+            background: #fff3cb;
+            color: #d59b10;
+        }
+
+        .home-card h3 {
+            color: #245e8f;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .home-card p {
+            color: #5e7284;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .info-box {
+            background: white;
+            border: 1px solid #e8f0f7;
+            border-radius: 12px;
+            padding: 22px 24px;
+            text-align: left;
+            box-shadow: 0 4px 14px rgba(25, 85, 135, .04);
+        }
+
+        .case-box {
+            background: #fff8df;
+            border: 1px solid #ffd76c;
+            border-radius: 12px;
+            padding: 18px 22px;
+            text-align: left;
+        }
+
+        .primary-btn {
+            background: #4b91dc;
+            color: white;
+            border-radius: 10px;
+            padding: 12px 28px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 8px 16px rgba(45, 117, 190, .22);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .primary-btn:hover {
+            background: #337dcb;
+        }
+
+        .materi-shell {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 28px 16px 44px;
+        }
+
+        .materi-title-new {
+            color: #245e8f;
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pill-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .pill-tabs button {
+            border-radius: 999px;
+            background: #f4f7fb;
+            color: #173b5f;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pill-tabs button.active {
+            background: #4b91dc;
+            color: white;
+        }
+
+        .materi-content.hidden {
+            display: none;
+        }
+
+        .materi-content.active {
+            display: block;
+        }
+
+        .lesson-card {
+            background: white;
+            border: 1px solid #e5eef7;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(25, 85, 135, .04);
+        }
+
+        .lesson-card h3 {
+            color: #245e8f;
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .lesson-card p {
+            color: #415d75;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .lesson-card ul,
+        .lesson-card ol {
+            color: #415d75;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 8px 0 16px 20px;
+        }
+
+        .lesson-card ul {
+            list-style: disc;
+        }
+
+        .lesson-card ol {
+            list-style: decimal;
+        }
+
+        .sub-lesson-title {
+            color: #245e8f;
+            font-weight: 800;
+            font-size: 16px;
+            margin: 18px 0 8px;
+        }
+
+
+        .example-box {
+            background: #fff8df;
+            border-radius: 8px;
+            padding: 16px;
+            color: #43576d;
+            font-size: 13px;
+            line-height: 1.75;
+            margin-top: 10px;
+        }
+
+        .criteria-box {
+            background: #e3f2ff;
+            border-radius: 8px;
+            padding: 16px;
+            color: #31536e;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 14px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-analysis {
+            background: #f6c735;
+            color: #795a00;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-weight: 800;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 12px rgba(211, 160, 25, .18);
+        }
+
+        .btn-send {
+            background: #4b91dc;
+            color: white;
+            border-radius: 10px;
+            padding: 11px 20px;
+            font-weight: 800;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 12px rgba(45, 117, 190, .18);
+        }
+
+        .btn-analysis:hover {
+            background: #edbd22;
+        }
+
+        .btn-send:hover {
+            background: #337dcb;
+        }
+
+        @media(max-width:640px) {
+            .hero-title {
+                font-size: 30px;
+            }
+
+            .hero-wrap {
+                padding-top: 34px;
+            }
+
+            .tab-btn {
+                font-size: 11px;
+                padding: 6px 10px !important;
+            }
+
+            .brand-title {
+                font-size: 12px;
+            }
+        }
+    </style>
+    <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+    <script src="/_sdk/telemetry_sdk.js"></script>
+</head>
+
+<body data-template-id="__page-root" class="min-h-screen w-full"><!-- Navigation -->
+    <nav class="top-nav sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-blue-100 px-3 py-2">
+        <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center">
+                <span class="brand-logo"><i data-lucide="bot" style="width:15px;height:15px"></i></span>
+                <span class="brand-title">Media Pembelajaran Algoritma</span>
+            </div>
+            <div class="flex gap-1 flex-wrap justify-end"><button onclick="showPage('home')" class="tab-btn active"
+                    data-page="home">Beranda</button> <button onclick="showPage('materi')" class="tab-btn"
+                    data-page="materi">Materi</button> <button onclick="showPage('pseudocode')" class="tab-btn"
+                    data-page="pseudocode">Pseudocode</button> <button onclick="showPage('flowchart')" class="tab-btn"
+                    data-page="flowchart">Flowchart</button> <button onclick="showPage('analisis')" class="tab-btn"
+                    data-page="analisis">Analisis</button>
+            </div>
+        </div>
+    </nav><!-- HOME PAGE -->
+    <section id="page-home" class="page active">
+        <div class="hero-wrap">
+            <h2 class="hero-title">Algoritma, Pseudocode<br>&amp; Flowchart</h2>
+            <p class="hero-desc">Pelajari dan praktikkan langsung cara membuat algoritma, pseudocode, dan flowchart
+                melalui media interaktif ini.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 max-w-5xl mx-auto mb-8">
+                <div class="home-card active-card cursor-pointer" onclick="showPage('materi')">
+                    <div class="icon-box icon-yellow"><i data-lucide="book-open" style="width:18px;height:18px"></i>
+                    </div>
+                    <h3>Materi</h3>
+                    <p>Pelajari konsep dasar algoritma, pseudocode, dan flowchart sebelum praktik.</p>
+                </div>
+                <div class="home-card cursor-pointer" onclick="showPage('pseudocode')">
+                    <div class="icon-box icon-blue"><i data-lucide="file-code" style="width:18px;height:18px"></i>
+                    </div>
+                    <h3>Praktik Pseudocode</h3>
+                    <p>Susun langkah penyelesaian masalah dalam bentuk pseudocode terlebih dahulu.</p>
+                </div>
+                <div class="home-card cursor-pointer" onclick="showPage('flowchart')">
+                    <div class="icon-box icon-blue"><i data-lucide="workflow" style="width:18px;height:18px"></i></div>
+                    <h3>Praktik Flowchart</h3>
+                    <p>Ubah alur pseudocode menjadi flowchart dengan simbol yang sesuai.</p>
+                </div>
+                <div class="home-card cursor-pointer" onclick="showPage('analisis')">
+                    <div class="icon-box icon-blue"><i data-lucide="check-circle" style="width:18px;height:18px"></i>
+                    </div>
+                    <h3>Analisis</h3>
+                    <p>Periksa kelengkapan dan kesesuaian pseudocode serta flowchart.</p>
+                </div>
+            </div>
+
+            <div class="info-box max-w-3xl mx-auto mb-7">
+                <h3 class="font-bold text-blue-800 mb-3 flex items-center gap-2"><span class="text-yellow-500">◎</span>
+                    Tujuan Pembelajaran</h3>
+                <p class="text-sm text-slate-600 mb-2">✓ Memahami konsep algoritma dan langkah penyelesaian masalah</p>
+                <p class="text-sm text-slate-600 mb-2">✓ Mampu menulis pseudocode yang logis dan terstruktur</p>
+                <p class="text-sm text-slate-600">✓ Mampu membuat flowchart menggunakan simbol yang tepat</p>
+            </div>
+
+            <button onclick="showPage('materi')" class="primary-btn">Mulai Belajar <i data-lucide="arrow-right"
+                    style="width:16px;height:16px"></i></button>
+        </div>
+    </section><!-- MATERI PAGE -->
+    <section id="page-materi" class="page">
+        <div class="materi-shell">
+            <h2 class="materi-title-new"><span>📘</span> Materi Pembelajaran</h2>
+            <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                Pelajari materi inti terlebih dahulu sebelum masuk ke praktik pseudocode dan flowchart. Materi ini
+                disusun
+                mulai dari konsep dasar algoritma, bentuk penyajian algoritma, sampai penerapan dalam studi kasus.
+            </p>
+
+            <div class="pill-tabs" id="materi-tabs">
+                <button type="button" class="active" data-materi="algoritma"
+                    onclick="showMateri('algoritma')">Algoritma</button>
+                <button type="button" data-materi="flowchart" onclick="showMateri('flowchart')">Flowchart</button>
+                <button type="button" data-materi="pseudocode" onclick="showMateri('pseudocode')">Pseudocode</button>
+                <button type="button" data-materi="penerapan" onclick="showMateri('penerapan')">Penerapan</button>
+            </div>
+
+            <div id="materi-algoritma" class="lesson-card materi-content active">
+                <h3>A. Dasar Dasar Algoritma</h3>
+
+                <div class="sub-lesson-title">1. Pengertian Algoritma</div>
+                <p>Algoritma adalah urutan langkah yang disusun secara logis, jelas, dan teratur untuk menyelesaikan
+                    suatu masalah. Algoritma tidak harus langsung berbentuk kode program. Dalam pembelajaran
+                    Informatika, algoritma digunakan untuk membantu siswa memahami cara menyusun solusi sebelum membuat
+                    program.</p>
+
+                <div class="sub-lesson-title">2. Pentingnya Algoritma dalam Pemecahan Masalah</div>
+                <p>Algoritma penting karena membantu seseorang berpikir runtut. Dengan algoritma, masalah dapat dipecah
+                    menjadi langkah kecil yang lebih mudah dipahami. Tanpa algoritma, penyelesaian masalah bisa menjadi
+                    tidak terarah, langkahnya melompat lompat, dan hasil akhirnya tidak sesuai dengan tujuan.</p>
+
+                <div class="sub-lesson-title">3. Karakteristik Algoritma</div>
+                <ul>
+                    <li>Memiliki tujuan yang jelas, yaitu masalah yang ingin diselesaikan.</li>
+                    <li>Langkah langkahnya logis dan berurutan.</li>
+                    <li>Setiap langkah dapat dilaksanakan.</li>
+                    <li>Memiliki input, proses, dan output.</li>
+                    <li>Memiliki awal dan akhir yang jelas.</li>
+                </ul>
+
+                <div class="sub-lesson-title">4. Algoritma dalam Kehidupan Sehari Hari</div>
+                <p>Algoritma dapat ditemukan dalam kegiatan sehari hari, misalnya membuat teh, menggunakan ATM, mengirim
+                    pesan, menghitung total belanja, atau menentukan rute perjalanan. Setiap kegiatan tersebut memiliki
+                    urutan langkah yang harus dilakukan agar tujuan dapat tercapai.</p>
+
+                <div class="example-box">
+                    <p class="font-bold text-yellow-700 mb-2">Contoh Algoritma Membuat Teh</p>
+                    <p>1. Siapkan gelas dan teh.</p>
+                    <p>2. Panaskan air.</p>
+                    <p>3. Masukkan teh ke dalam gelas.</p>
+                    <p>4. Tuangkan air panas.</p>
+                    <p>5. Tambahkan gula jika diperlukan.</p>
+                    <p>6. Aduk, lalu sajikan.</p>
+                </div>
+
+                <div class="sub-lesson-title">5. Manfaat Mempelajari Algoritma</div>
+                <ul>
+                    <li>Melatih kemampuan berpikir logis.</li>
+                    <li>Membantu memecahkan masalah secara terstruktur.</li>
+                    <li>Menjadi dasar dalam mempelajari pemrograman.</li>
+                    <li>Membantu siswa memahami hubungan antara masalah, data, proses, dan hasil.</li>
+                </ul>
+            </div>
+
+            <div id="materi-flowchart" class="lesson-card materi-content hidden">
+                <h3>B. Flowchart</h3>
+
+                <div class="sub-lesson-title">1. Pengertian Flowchart</div>
+                <p>Flowchart adalah penyajian algoritma dalam bentuk diagram alir. Setiap langkah pada algoritma
+                    digambarkan menggunakan simbol tertentu, kemudian dihubungkan dengan garis panah. Flowchart membantu
+                    alur penyelesaian masalah terlihat lebih jelas secara visual.</p>
+
+                <div class="sub-lesson-title">2. Fungsi Flowchart</div>
+                <ul>
+                    <li>Menggambarkan alur penyelesaian masalah secara visual.</li>
+                    <li>Membantu memahami urutan proses dari awal sampai akhir.</li>
+                    <li>Membantu menemukan kesalahan alur sebelum program dibuat.</li>
+                    <li>Memudahkan komunikasi ide antara pembuat program dan pembaca.</li>
+                </ul>
+
+                <div class="sub-lesson-title">3. Simbol Simbol Flowchart</div>
+                <ul>
+                    <li>Terminator digunakan untuk menunjukkan Mulai dan Selesai.</li>
+                    <li>Input Output digunakan untuk memasukkan data atau menampilkan hasil.</li>
+                    <li>Process digunakan untuk proses pengolahan data atau perhitungan.</li>
+                    <li>Decision digunakan untuk percabangan berdasarkan kondisi tertentu.</li>
+                    <li>Flowline atau panah digunakan untuk menunjukkan arah alur proses.</li>
+                    <li>Connector digunakan untuk menyambungkan alur yang terpisah.</li>
+                </ul>
+
+                <div class="sub-lesson-title">4. Cara Menyusun Flowchart</div>
+                <ol>
+                    <li>Pahami masalah yang akan diselesaikan.</li>
+                    <li>Tentukan data input yang diperlukan.</li>
+                    <li>Tentukan proses yang harus dilakukan.</li>
+                    <li>Tentukan output yang ingin dihasilkan.</li>
+                    <li>Pilih simbol flowchart sesuai fungsi setiap langkah.</li>
+                    <li>Hubungkan simbol dengan panah sesuai urutan alur.</li>
+                    <li>Pastikan flowchart memiliki Mulai dan Selesai.</li>
+                </ol>
+
+                <div class="criteria-box">
+                    <p class="font-bold text-blue-800 mb-2">Catatan</p>
+                    <p>Flowchart yang baik harus mudah dibaca, simbolnya sesuai, panahnya jelas, dan alurnya tidak
+                        membingungkan.</p>
+                </div>
+            </div>
+
+            <div id="materi-pseudocode" class="lesson-card materi-content hidden">
+                <h3>C. Pseudocode</h3>
+
+                <div class="sub-lesson-title">1. Pengertian Pseudocode</div>
+                <p>Pseudocode adalah cara menuliskan algoritma menggunakan bahasa sederhana yang menyerupai bahasa
+                    pemrograman, tetapi tidak terikat pada aturan sintaks bahasa pemrograman tertentu. Pseudocode
+                    digunakan untuk menjelaskan logika penyelesaian masalah sebelum dibuat menjadi kode program.</p>
+
+                <div class="sub-lesson-title">2. Fungsi Pseudocode</div>
+                <ul>
+                    <li>Membantu menyusun logika program sebelum coding.</li>
+                    <li>Menjadi jembatan antara algoritma dan bahasa pemrograman.</li>
+                    <li>Membuat langkah penyelesaian masalah lebih rinci.</li>
+                    <li>Membantu memeriksa apakah alur sudah benar sebelum dibuat flowchart atau program.</li>
+                </ul>
+
+                <div class="sub-lesson-title">3. Aturan Dasar Penulisan Pseudocode</div>
+                <ul>
+                    <li>Gunakan MULAI untuk menandai awal algoritma.</li>
+                    <li>Gunakan INPUT untuk menerima data.</li>
+                    <li>Gunakan PROCESS atau bentuk perhitungan untuk mengolah data.</li>
+                    <li>Gunakan OUTPUT untuk menampilkan hasil.</li>
+                    <li>Gunakan IF, ELSE, dan ENDIF untuk percabangan.</li>
+                    <li>Tulis langkah secara runtut dan mudah dipahami.</li>
+                </ul>
+
+                <div class="sub-lesson-title">4. Cara Menyusun Pseudocode</div>
+                <ol>
+                    <li>Tentukan masalah yang akan diselesaikan.</li>
+                    <li>Tentukan input yang dibutuhkan.</li>
+                    <li>Tentukan proses atau perhitungan yang dilakukan.</li>
+                    <li>Tentukan output yang akan ditampilkan.</li>
+                    <li>Tulis langkah penyelesaian secara berurutan.</li>
+                    <li>Gunakan percabangan jika masalah memiliki kondisi tertentu.</li>
+                </ol>
+
+                <div class="example-box">
+                    <p class="font-bold text-yellow-700 mb-2">Contoh Pseudocode Menentukan Kelulusan</p>
+                    <p>MULAI</p>
+                    <p>INPUT nilai</p>
+                    <p>IF nilai &gt;= 75 THEN</p>
+                    <p>&nbsp;&nbsp;OUTPUT "Lulus"</p>
+                    <p>ELSE</p>
+                    <p>&nbsp;&nbsp;OUTPUT "Tidak Lulus"</p>
+                    <p>ENDIF</p>
+                    <p>SELESAI</p>
+                </div>
+            </div>
+
+            <div id="materi-penerapan" class="lesson-card materi-content hidden">
+                <h3>D. Penerapan Algoritma</h3>
+
+                <div class="sub-lesson-title">1. Analisis Masalah</div>
+                <p>Analisis masalah dilakukan untuk memahami apa yang diminta dalam sebuah kasus. Pada tahap ini, siswa
+                    perlu membaca soal dengan teliti, menentukan tujuan penyelesaian, dan memahami data apa saja yang
+                    diperlukan.</p>
+
+                <div class="sub-lesson-title">2. Identifikasi Input, Proses, dan Output</div>
+                <ul>
+                    <li>Input adalah data yang dimasukkan untuk diolah.</li>
+                    <li>Proses adalah langkah pengolahan data.</li>
+                    <li>Output adalah hasil yang ditampilkan setelah proses dilakukan.</li>
+                </ul>
+
+                <div class="example-box">
+                    <p class="font-bold text-yellow-700 mb-2">Contoh Kasus Menghitung Total Belanja</p>
+                    <p>Input: harga barang pertama dan harga barang kedua.</p>
+                    <p>Proses: total = harga barang pertama + harga barang kedua.</p>
+                    <p>Output: total belanja.</p>
+                </div>
+
+                <div class="sub-lesson-title">3. Penyusunan Algoritma</div>
+                <p>Setelah input, proses, dan output diketahui, langkah penyelesaian dapat disusun menjadi algoritma.
+                    Algoritma harus dimulai dari langkah awal, dilanjutkan proses utama, lalu diakhiri dengan hasil.</p>
+
+                <div class="sub-lesson-title">4. Hubungan Algoritma, Pseudocode, dan Flowchart</div>
+                <p>Algoritma adalah ide atau langkah penyelesaian masalah. Pseudocode menuliskan langkah tersebut dalam
+                    bentuk teks yang lebih dekat ke struktur program. Flowchart menggambarkan langkah tersebut dalam
+                    bentuk diagram. Ketiganya saling berkaitan dan membantu siswa memahami alur penyelesaian masalah
+                    secara utuh.</p>
+            </div>
+
+            <div class="mt-6 text-center"><button onclick="showPage('pseudocode')" class="primary-btn">Lanjut ke Praktik
+                    Pseudocode <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button></div>
+        </div>
+    </section><!-- PSEUDOCODE PAGE -->
+    <section id="page-pseudocode" class="page">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <h2 data-template-id="pc-page-title" class="canva-text text-xl font-bold mb-4">📝 Ruang Tulis Pseudocode
+            </h2>
+            <div data-template-id="pc-guide-box"
+                class="canva-card bg-blue-50 rounded-xl p-5 mb-6 border border-blue-100">
+                <h3 data-template-id="pc-guide-title" class="canva-text font-semibold mb-3 text-blue-800">📋 Studi Kasus
+                </h3>
+                <p data-template-id="pc-guide-text" class="canva-text text-sm leading-relaxed text-slate-600 mb-4">
+                    Pilih salah satu studi kasus berikut, lalu tuliskan pseudocode secara runtut pada kolom yang
+                    tersedia.
+                    Pseudocode yang kamu buat akan menjadi dasar untuk menyusun flowchart pada tahap berikutnya.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div id="case-card-mudah"
+                        class="case-card bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+                        <div class="text-xs font-bold text-green-600 mb-1">Mudah</div>
+                        <h4 class="font-bold text-blue-800 mb-2">Menentukan Nama Siswa</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Program menerima input nama siswa, lalu menyimpan nama tersebut sebagai data yang akan
+                            digunakan.
+                        </p>
+                        <p class="text-xs text-slate-500 mb-1"><b>Komponen:</b> Input dan proses.</p>
+                        <button type="button" onclick="selectStudyCase('mudah')"
+                            class="mt-3 w-full px-3 py-2 rounded-lg bg-green-50 text-green-700 text-xs font-bold hover:bg-green-100">
+                            Pilih Kasus Mudah
+                        </button>
+                    </div>
+
+                    <div id="case-card-sedang"
+                        class="case-card bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+                        <div class="text-xs font-bold text-yellow-600 mb-1">Sedang</div>
+                        <h4 class="font-bold text-blue-800 mb-2">Menghitung Total Belanja</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Program menerima input harga barang pertama dan harga barang kedua, menghitung total harga,
+                            lalu menampilkan total belanja.
+                        </p>
+                        <p class="text-xs text-slate-500 mb-1"><b>Komponen:</b> Input, proses, dan output.</p>
+                        <button type="button" onclick="selectStudyCase('sedang')"
+                            class="mt-3 w-full px-3 py-2 rounded-lg bg-yellow-50 text-yellow-700 text-xs font-bold hover:bg-yellow-100">
+                            Pilih Kasus Sedang
+                        </button>
+                    </div>
+
+                    <div id="case-card-sulit"
+                        class="case-card bg-white rounded-xl border border-blue-100 p-4 shadow-sm">
+                        <div class="text-xs font-bold text-red-600 mb-1">Sulit</div>
+                        <h4 class="font-bold text-blue-800 mb-2">Menentukan Kelulusan Siswa</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                            Program menerima input nilai siswa, memeriksa apakah nilai lebih besar atau sama dengan 75,
+                            lalu menampilkan keterangan Lulus atau Tidak Lulus.
+                        </p>
+                        <p class="text-xs text-slate-500 mb-1"><b>Komponen:</b> Input, proses, decision, dan output.</p>
+                        <button type="button" onclick="selectStudyCase('sulit')"
+                            class="mt-3 w-full px-3 py-2 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100">
+                            Pilih Kasus Sulit
+                        </button>
+                    </div>
+                </div>
+
+                <div id="selected-case-box" class="hidden mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                    <p class="text-xs font-bold text-yellow-700 mb-1">Kasus yang dipilih:</p>
+                    <p id="selected-case-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+                <textarea id="soal-kasus" class="hidden"></textarea>
+            </div><textarea id="pseudocode-editor"
+                class="w-full h-64 p-4 rounded-xl border-2 border-blue-200 font-mono text-sm focus:border-blue-400 focus:outline-none resize-y"
+                placeholder="Tulis pseudocode kamu di sini...
+
+Contoh:
+MULAI
+  INPUT nilai
+  IF nilai >= 75 THEN
+    OUTPUT &quot;Lulus&quot;
+  ELSE
+    OUTPUT &quot;Tidak Lulus&quot;
+  ENDIF
+SELESAI"></textarea>
+            <div class="mt-4 text-center"><button onclick="showPage('flowchart')" class="primary-btn">Lanjut ke
+                    Flowchart
+                    <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button></div>
+        </div>
+    </section><!-- FLOWCHART PAGE -->
+
+    <section id="page-flowchart" class="page">
+        <div class="max-w-6xl mx-auto px-4 py-6">
+            <h2 data-template-id="fc-page-title" class="canva-text text-xl font-bold mb-4">Praktik Flowchart</h2>
+
+            <div class="bg-yellow-50 rounded-xl p-5 border border-yellow-200 shadow-sm mb-4">
+                <h3 class="font-bold text-yellow-700 mb-2">📌 Petunjuk Praktik</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    Buat flowchart berdasarkan studi kasus dan pseudocode yang telah kamu susun pada halaman sebelumnya.
+                    Gunakan simbol flowchart yang sesuai, lalu hubungkan setiap langkah dengan panah agar alurnya jelas.
+                </p>
+                <p id="flowchart-case-reminder" class="text-xs text-slate-500 mt-3 hidden"></p>
+            </div>
+
+            <div class="toolbar flex flex-wrap gap-2 mb-4 p-3 bg-white rounded-xl shadow-sm border border-blue-100">
+                <button onclick="addSymbol('terminator','Mulai')"
+                    class="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-sm font-medium hover:bg-blue-200">⬭
+                    Mulai/Selesai</button> <button onclick="addSymbol('process','Proses')"
+                    class="px-3 py-1.5 bg-yellow-100 text-yellow-700 rounded-lg text-sm font-medium hover:bg-yellow-200">▭
+                    Proses</button> <button onclick="addSymbol('io-symbol','Input/Output')"
+                    class="px-3 py-1.5 bg-sky-100 text-sky-700 rounded-lg text-sm font-medium hover:bg-sky-200">▱
+                    I/O</button> <button onclick="addSymbol('decision','Kondisi?')"
+                    class="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm font-medium hover:bg-amber-200">◇
+                    Keputusan</button> <button onclick="addSymbol('preparation-symbol','Inisialisasi')"
+                    class="px-3 py-1.5 bg-purple-100 text-purple-700 rounded-lg text-sm font-medium hover:bg-purple-200">⬡
+                    Persiapan</button> <button onclick="addSymbol('document-symbol','Dokumen')"
+                    class="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-sm font-medium hover:bg-green-200">▰
+                    Dokumen</button> <button onclick="addSymbol('connector-symbol','A')"
+                    class="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm font-medium hover:bg-red-200">○
+                    Connector</button> <button onclick="addSymbol('database-symbol','Data')"
+                    class="px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-200">💾
+                    Data</button> <button onclick="addSymbol('multi-document-symbol','Multi Dokumen')"
+                    class="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-lg text-sm font-medium hover:bg-emerald-200">▱
+                    Multi Dokumen</button> <button onclick="addSymbol('manual-input-symbol','Input Manual')"
+                    class="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-lg text-sm font-medium hover:bg-orange-200">⌨
+                    Manual Input</button> <button onclick="addSymbol('text-label','Ya')"
+                    class="px-3 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-200">T
+                    Teks Luar</button>
+                <button onclick="startArrow()" id="arrow-btn"
+                    class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">→
+                    Panah</button>
+                <div class="border-l border-gray-300 mx-1"></div><button onclick="undoAction()"
+                    class="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"><i
+                        data-lucide="undo-2" style="width:14px;height:14px;display:inline"></i> Undo</button> <button
+                    onclick="deleteSelected()"
+                    class="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100"><i
+                        data-lucide="trash-2" style="width:14px;height:14px;display:inline"></i> Hapus</button> <button
+                    onclick="duplicateSelected()"
+                    class="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200"><i
+                        data-lucide="copy" style="width:14px;height:14px;display:inline"></i> Duplikat</button> <button
+                    onclick="saveCanvasImage()"
+                    class="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-200"><i
+                        data-lucide="download" style="width:14px;height:14px;display:inline"></i> Simpan</button> <input
+                    type="color" id="symbol-color" value="#dbeafe" onchange="changeSymbolColor(this.value)"
+                    class="w-8 h-8 rounded cursor-pointer" title="Warna Simbol">
+            </div>
+            <div id="fc-canvas" class="fc-canvas" style="height:680px;" onclick="canvasClick(event)"></div>
+            <p class="text-xs text-gray-400 mt-2">Ketuk simbol untuk memilih. Geser untuk memindahkan. Tarik titik biru
+                untuk memperbesar atau memperkecil. Ketuk dua kali teks untuk mengedit tanpa menghapus semua isi.
+                Gunakan Teks Luar untuk label Ya/Tidak, lalu atur arah panah dari sisi atas, bawah, kiri, atau kanan.
+            </p>
+            <div class="mt-5 text-center"><button onclick="showPage('analisis')"
+                    class="canva-button px-6 py-2.5 rounded-full font-semibold shadow hover:shadow-lg transition">Lanjut
+                    ke Analisis</button></div>
+        </div>
+    </section><!-- ANALISIS PAGE -->
+    <section id="page-analisis" class="page">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <h2 data-template-id="analisis-title" class="canva-text text-xl font-bold mb-4">Analisis Pseudocode dan
+                Flowchart</h2>
+            <p data-template-id="analisis-desc" class="canva-text mb-6">Klik tombol analisis untuk melihat bagian yang
+                sudah baik, perlu diperbaiki, dan saran perbaikan. Analisis akan menilai
+                kesesuaian pseudocode dan flowchart dengan studi kasus yang dipilih pada halaman pseudocode.</p>
+            <div class="action-row mb-6"><button id="btn-analyze" onclick="runAnalysis()" class="btn-analysis"><i
+                        data-lucide="scan-search" style="width:16px;height:16px"></i> Analisis</button></div>
+            <div id="analysis-results" class="space-y-4 hidden">
+                <div id="analysis-score" class="bg-white p-4 rounded-lg border border-blue-100 shadow-sm">
+                    <h4 class="font-bold text-blue-700 mb-2">📊 Skor Kualitas Flowchart</h4>
+                    <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                        <div id="score-bar" class="bg-blue-500 h-4 rounded-full" style="width:0%"></div>
+                    </div>
+                    <p id="score-text" class="text-sm text-gray-700 mt-2"></p>
+                    <div id="score-detail" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs text-gray-600">
+                    </div>
+                </div>
+                <div id="analysis-good" class="analysis-good p-4 rounded-lg">
+                    <h4 class="font-bold text-green-700 mb-1">✅ Sudah Baik</h4>
+                    <ul id="good-list" class="text-sm text-gray-700 list-disc pl-5 space-y-1"></ul>
+                </div>
+                <div id="analysis-fix" class="analysis-fix p-4 rounded-lg">
+                    <h4 class="font-bold text-amber-700 mb-1">⚠️ Perlu Diperbaiki</h4>
+                    <ul id="fix-list" class="text-sm text-gray-700 list-disc pl-5 space-y-1"></ul>
+                </div>
+                <div id="analysis-suggest" class="analysis-suggest p-4 rounded-lg">
+                    <h4 class="font-bold text-blue-700 mb-1">💡 Saran Perbaikan</h4>
+                    <ul id="suggest-list" class="text-sm text-gray-700 list-disc pl-5 space-y-1"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div id="toast-container"></div>
+    <script src="/_sdk/editing_sdk.js"></script>
+    <script>
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+            setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 0);
+        }
+
+
+        function showMateri(name) {
+            document.querySelectorAll('#materi-tabs button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.materi === name);
+            });
+            document.querySelectorAll('.materi-content').forEach(card => {
+                card.classList.add('hidden');
+                card.classList.remove('active');
+            });
+            const target = document.getElementById('materi-' + name);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('active');
+            }
+        }
+
+        function goAnalysis() {
+            showPage('analisis');
+            setTimeout(() => { runAnalysis(); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 50);
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'bg-red-500' : 'bg-green-500');
+            t.textContent = msg;
+            document.getElementById('toast-container').appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+
+
+        const studyCaseData = {
+            mudah: {
+                title: 'Mudah - Menentukan Nama Siswa',
+                text: 'Program menerima input nama siswa, lalu menyimpan nama tersebut sebagai data yang akan digunakan.',
+                starter: 'MULAI\n  INPUT nama_siswa\n  nama = nama_siswa\nSELESAI'
+            },
+            sedang: {
+                title: 'Sedang - Menghitung Total Belanja',
+                text: 'Program menerima input harga barang pertama dan harga barang kedua, menghitung total harga, lalu menampilkan total belanja.',
+                starter: 'MULAI\n  INPUT harga1\n  INPUT harga2\n  total = harga1 + harga2\n  OUTPUT total\nSELESAI'
+            },
+            sulit: {
+                title: 'Sulit - Menentukan Kelulusan Siswa',
+                text: 'Program menerima input nilai siswa, memeriksa apakah nilai lebih besar atau sama dengan 75, lalu menampilkan keterangan Lulus atau Tidak Lulus.',
+                starter: 'MULAI\n  INPUT nilai\n  IF nilai >= 75 THEN\n    OUTPUT "Lulus"\n  ELSE\n    OUTPUT "Tidak Lulus"\n  ENDIF\nSELESAI'
+            }
+        };
+
+        function selectStudyCase(level) {
+            const data = studyCaseData[level];
+            if (!data) return;
+
+            const soalKasus = document.getElementById('soal-kasus');
+            const selectedBox = document.getElementById('selected-case-box');
+            const selectedText = document.getElementById('selected-case-text');
+            const reminder = document.getElementById('flowchart-case-reminder');
+
+            const fullText = data.title + '. ' + data.text;
+
+            if (soalKasus) soalKasus.value = fullText;
+            if (selectedText) selectedText.textContent = fullText;
+            if (selectedBox) selectedBox.classList.remove('hidden');
+            if (reminder) {
+                reminder.textContent = 'Kasus yang dipilih: ' + fullText;
+                reminder.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('[id^="case-card-"]').forEach(card => {
+                card.classList.remove('ring-2', 'ring-blue-400', 'border-blue-400');
+            });
+            const activeCard = document.getElementById('case-card-' + level);
+            if (activeCard) activeCard.classList.add('ring-2', 'ring-blue-400', 'border-blue-400');
+
+            showToast('Studi kasus berhasil dipilih. Silakan tulis pseudocode sendiri pada kolom yang tersedia.');
+        }
+
+        // FLOWCHART ENGINE
+        let symbols = [];
+        let arrows = [];
+        let selectedSymbol = null;
+        let selectedArrow = null;
+        let undoStack = [];
+        let arrowMode = false;
+        let arrowStart = null; // { id, side }
+        let idCounter = 0;
+        let activeAction = null;
+        let lastTap = { id: null, time: 0 };
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        }
+
+        function canvasEl() { return document.getElementById('fc-canvas'); }
+
+        function saveUndo() {
+            undoStack.push({
+                symbols: JSON.parse(JSON.stringify(symbols)),
+                arrows: JSON.parse(JSON.stringify(arrows)),
+                idCounter
+            });
+            if (undoStack.length > 30) undoStack.shift();
+        }
+
+        function getDefaultSymbolSize(type) {
+            if (type === 'decision') return { w: 140, h: 92 };
+            if (type === 'connector-symbol') return { w: 62, h: 62 };
+            if (type === 'text-label') return { w: 58, h: 30 };
+            if (type === 'preparation-symbol') return { w: 135, h: 58 };
+            if (type === 'document-symbol') return { w: 125, h: 64 };
+            if (type === 'multi-document-symbol') return { w: 130, h: 66 };
+            if (type === 'database-symbol') return { w: 118, h: 68 };
+            if (type === 'manual-input-symbol') return { w: 125, h: 58 };
+            return { w: 118, h: 54 };
+        }
+
+        function addSymbol(type, text) {
+            saveUndo();
+            const size = getDefaultSymbolSize(type);
+            const base = {
+                id: 'sym-' + (++idCounter),
+                type,
+                text,
+                x: 70 + Math.round(Math.random() * 180),
+                y: 50 + Math.round(Math.random() * 160),
+                w: size.w,
+                h: size.h,
+                color: type === 'text-label' ? 'transparent' : (document.getElementById('symbol-color').value || '#dbeafe')
+            };
+            symbols.push(base);
+            ensureCanvasHeightForSymbol(base);
+            renderSymbol(base);
+            selectSymbol(base.id);
+        }
+
+        function renderSymbol(sym) {
+            const canvas = canvasEl();
+            const el = document.createElement('div');
+            el.className = 'fc-symbol ' + sym.type;
+            el.id = sym.id;
+            el.dataset.type = sym.type;
+            el.style.left = sym.x + 'px';
+            el.style.top = sym.y + 'px';
+            el.style.width = sym.w + 'px';
+            el.style.height = sym.h + 'px';
+            if (sym.type !== 'text-label') el.style.background = sym.color || '#dbeafe';
+            el.innerHTML = `
+                <div class="symbol-text" contenteditable="false">${escapeHtml(sym.text)}</div>
+                <div class="resize-handle" title="Geser untuk ubah ukuran"></div>`;
+            canvas.appendChild(el);
+        }
+
+        function rebuildCanvas() {
+            document.querySelectorAll('.fc-symbol, .arrow-line').forEach(e => e.remove());
+            symbols.forEach(sym => { ensureCanvasHeightForSymbol(sym); renderSymbol(sym); });
+            drawArrows();
+            selectSymbol(selectedSymbol);
+        }
+
+        function getSymbol(id) { return symbols.find(s => s.id === id); }
+
+        function selectSymbol(id) {
+            selectedSymbol = id;
+            selectedArrow = null;
+            document.querySelectorAll('.fc-symbol').forEach(el => {
+                el.classList.toggle('selected', el.id === id);
+                el.classList.remove('show-connectors');
+            });
+            drawArrows();
+        }
+
+        function updateSymbolText(id, val) {
+            const s = getSymbol(id);
+            if (s) s.text = String(val || '').trim() || s.text;
+        }
+
+        function enableTextEdit(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const textEl = el.querySelector('.symbol-text');
+            textEl.contentEditable = 'true';
+            textEl.classList.add('editing');
+            textEl.focus();
+
+            // Kursor diletakkan di akhir teks, bukan select semua, supaya teks typo bisa langsung diperbaiki.
+            const range = document.createRange();
+            range.selectNodeContents(textEl);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+
+            textEl.onblur = () => {
+                updateSymbolText(id, textEl.innerText);
+                textEl.contentEditable = 'false';
+                textEl.classList.remove('editing');
+            };
+            textEl.onkeydown = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); textEl.blur(); }
+            };
+        }
+
+        function deleteSelected() {
+            if (selectedSymbol) {
+                saveUndo();
+                document.getElementById(selectedSymbol)?.remove();
+                symbols = symbols.filter(s => s.id !== selectedSymbol);
+                arrows = arrows.filter(a => a.from !== selectedSymbol && a.to !== selectedSymbol);
+                selectedSymbol = null;
+                drawArrows();
+                return;
+            }
+            if (selectedArrow !== null) {
+                saveUndo();
+                arrows.splice(selectedArrow, 1);
+                selectedArrow = null;
+                drawArrows();
+            }
+        }
+
+        function duplicateSelected() {
+            if (!selectedSymbol) return;
+            const s = getSymbol(selectedSymbol);
+            if (!s) return;
+            saveUndo();
+            const copy = { ...JSON.parse(JSON.stringify(s)), id: 'sym-' + (++idCounter), x: s.x + 24, y: s.y + 24 };
+            symbols.push(copy);
+            renderSymbol(copy);
+            selectSymbol(copy.id);
+        }
+
+        function changeSymbolColor(color) {
+            if (!selectedSymbol) return;
+            saveUndo();
+            const s = getSymbol(selectedSymbol);
+            const el = document.getElementById(selectedSymbol);
+            if (s && el) { s.color = color; el.style.background = color; }
+        }
+
+        function startArrow() {
+            arrowMode = !arrowMode;
+            arrowStart = null;
+            selectedArrow = null;
+            document.getElementById('arrow-btn')?.classList.toggle('bg-blue-300', arrowMode);
+            showToast(arrowMode ? 'Mode panah aktif. Klik simbol asal, lalu klik simbol tujuan. Arah panah otomatis menyesuaikan posisi simbol.' : 'Mode panah dimatikan');
+        }
+
+        function handleArrowClick(id) {
+            if (!arrowMode || !id) return;
+
+            if (!arrowStart) {
+                arrowStart = { id, side: 'auto' };
+                selectSymbol(id);
+                showToast('Pilih simbol tujuan panah.');
+                return;
+            }
+
+            if (arrowStart.id === id) {
+                arrowStart = null;
+                arrowMode = false;
+                document.getElementById('arrow-btn')?.classList.remove('bg-blue-300');
+                selectSymbol(id);
+                showToast('Pembuatan panah dibatalkan.');
+                return;
+            }
+
+            saveUndo();
+            arrows.push({ from: arrowStart.id, to: id, fromSide: 'auto', toSide: 'auto' });
+            arrowStart = null;
+            arrowMode = false;
+            selectedSymbol = null;
+            document.getElementById('arrow-btn')?.classList.remove('bg-blue-300');
+            drawArrows();
+            showToast('Panah otomatis berhasil ditambahkan.');
+        }
+
+        function getSymbolCenter(el) {
+            return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
+        }
+
+        function resolveAutoSide(el, targetEl, isFrom) {
+            const c1 = getSymbolCenter(el);
+            const c2 = getSymbolCenter(targetEl);
+            const dx = c2.x - c1.x;
+            const dy = c2.y - c1.y;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (isFrom) return dx >= 0 ? 'right' : 'left';
+                return dx >= 0 ? 'left' : 'right';
+            }
+            if (isFrom) return dy >= 0 ? 'bottom' : 'top';
+            return dy >= 0 ? 'top' : 'bottom';
+        }
+
+        function getSidePoint(el, side, targetEl, isFrom) {
+            const finalSide = !side || side === 'auto' ? resolveAutoSide(el, targetEl, isFrom) : side;
+            const left = el.offsetLeft;
+            const top = el.offsetTop;
+            const w = el.offsetWidth;
+            const h = el.offsetHeight;
+            if (finalSide === 'top') return { x: left + w / 2, y: top };
+            if (finalSide === 'right') return { x: left + w, y: top + h / 2 };
+            if (finalSide === 'left') return { x: left, y: top + h / 2 };
+            return { x: left + w / 2, y: top + h };
+        }
+
+        function getSymbolSidePoint(sym, side, targetSym, isFrom) {
+            const fakeEl = { offsetLeft: sym.x, offsetTop: sym.y, offsetWidth: sym.w, offsetHeight: sym.h };
+            const fakeTarget = { offsetLeft: targetSym.x, offsetTop: targetSym.y, offsetWidth: targetSym.w, offsetHeight: targetSym.h };
+            return getSidePoint(fakeEl, side, fakeTarget, isFrom);
+        }
+
+        function drawArrows() {
+            document.querySelectorAll('.arrow-line').forEach(a => a.remove());
+            const canvas = canvasEl();
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.classList.add('arrow-line');
+            svg.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:auto;z-index:1;';
+            svg.innerHTML = '<defs><marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#374151"/></marker></defs>';
+            arrows.forEach((a, index) => {
+                const fromEl = document.getElementById(a.from), toEl = document.getElementById(a.to);
+                if (!fromEl || !toEl) return;
+                const p1 = getSidePoint(fromEl, a.fromSide || 'auto', toEl, true);
+                const p2 = getSidePoint(toEl, a.toSide || 'auto', fromEl, false);
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', p1.x);
+                line.setAttribute('y1', p1.y);
+                line.setAttribute('x2', p2.x);
+                line.setAttribute('y2', p2.y);
+                line.setAttribute('stroke', selectedArrow === index ? '#f59e0b' : '#374151');
+                line.setAttribute('stroke-width', selectedArrow === index ? '4' : '2');
+                line.setAttribute('marker-end', 'url(#ah)');
+                line.style.pointerEvents = 'stroke';
+                line.addEventListener('pointerdown', e => { e.stopPropagation(); selectedArrow = index; selectedSymbol = null; selectSymbol(null); selectedArrow = index; drawArrows(); });
+                svg.appendChild(line);
+            });
+            canvas.appendChild(svg);
+        }
+
+        function undoAction() {
+            if (!undoStack.length) return;
+            const state = undoStack.pop();
+            symbols = JSON.parse(JSON.stringify(state.symbols));
+            arrows = JSON.parse(JSON.stringify(state.arrows));
+            idCounter = state.idCounter || idCounter;
+            selectedSymbol = null;
+            selectedArrow = null;
+            rebuildCanvas();
+        }
+
+        function canvasClick(e) {
+            if (e.target.id === 'fc-canvas' || e.target.tagName.toLowerCase() === 'svg') {
+                selectedSymbol = null;
+                selectedArrow = null;
+                arrowStart = null;
+                arrowMode = false;
+                document.getElementById('arrow-btn')?.classList.remove('bg-blue-300');
+                selectSymbol(null);
+            }
+        }
+
+        function ensureCanvasHeightForSymbol(sym, extra = 170) {
+            const canvas = canvasEl();
+            if (!canvas || !sym) return;
+            const needed = Math.ceil(sym.y + sym.h + extra);
+            const current = Math.max(canvas.offsetHeight || 0, parseInt(canvas.style.height || '0', 10) || 0);
+            if (needed > current) {
+                canvas.style.height = needed + 'px';
+            }
+        }
+
+        function ensureCanvasHeightForAll() {
+            symbols.forEach(sym => ensureCanvasHeightForSymbol(sym, 190));
+            drawArrows();
+        }
+
+        function clampSymbolToCanvas(sym, el) {
+            const rect = canvasEl().getBoundingClientRect();
+            sym.x = Math.max(0, Math.min(sym.x, rect.width - el.offsetWidth));
+            sym.y = Math.max(0, sym.y);
+            ensureCanvasHeightForSymbol(sym);
+        }
+
+        const canvas = canvasEl();
+        canvas.addEventListener('pointerdown', e => {
+            const symbolEl = e.target.closest('.fc-symbol');
+            if (!symbolEl) return;
+            const id = symbolEl.id;
+            const sym = getSymbol(id);
+            if (!sym) return;
+
+            const now = Date.now();
+            if (e.target.classList.contains('symbol-text') && lastTap.id === id && now - lastTap.time < 350) {
+                e.preventDefault();
+                enableTextEdit(id);
+                lastTap = { id: null, time: 0 };
+                return;
+            }
+            lastTap = { id, time: now };
+
+            if (arrowMode) {
+                e.preventDefault();
+                handleArrowClick(id);
+                return;
+            }
+
+            // Jangan preventDefault dulu — biarkan scroll tetap jalan
+            // baru block di pointermove kalau sudah benar-benar drag
+            selectSymbol(id);
+            const isResize = e.target.classList.contains('resize-handle');
+            activeAction = {
+                type: isResize ? 'resize' : 'drag',
+                id,
+                pointerId: e.pointerId,
+                startX: e.clientX,
+                startY: e.clientY,
+                originalX: sym.x,
+                originalY: sym.y,
+                originalW: sym.w,
+                originalH: sym.h,
+                moved: false,
+                scrollBlocked: false
+            };
+            symbolEl.setPointerCapture?.(e.pointerId);
+        });
+
+        canvas.addEventListener('dblclick', e => {
+            const symbolEl = e.target.closest('.fc-symbol');
+            if (symbolEl) enableTextEdit(symbolEl.id);
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (!activeAction) return;
+            const sym = getSymbol(activeAction.id);
+            const el = document.getElementById(activeAction.id);
+            if (!sym || !el) return;
+            const dx = e.clientX - activeAction.startX;
+            const dy = e.clientY - activeAction.startY;
+            const dist = Math.abs(dx) + Math.abs(dy);
+
+            if (dist > 6) activeAction.moved = true;
+
+            // Kalau jari bergerak lebih horizontal dari vertikal, anggap drag simbol
+            // Kalau lebih vertikal, biarkan scroll halaman
+            if (!activeAction.scrollBlocked && dist > 6) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    // Gerak horizontal → drag simbol, block scroll
+                    activeAction.scrollBlocked = true;
+                } else {
+                    // Gerak vertikal → scroll halaman, batalkan drag
+                    activeAction = null;
+                    return;
+                }
+            }
+
+            if (!activeAction.scrollBlocked) return;
+
+            e.preventDefault();
+
+            if (activeAction.type === 'drag') {
+                sym.x = activeAction.originalX + dx;
+                sym.y = activeAction.originalY + dy;
+                clampSymbolToCanvas(sym, el);
+                el.style.left = sym.x + 'px';
+                el.style.top = sym.y + 'px';
+                ensureCanvasHeightForSymbol(sym);
+            } else {
+                const rect = canvasEl().getBoundingClientRect();
+                sym.w = Math.max(75, Math.min(activeAction.originalW + dx, rect.width - sym.x));
+                sym.h = Math.max(42, Math.min(activeAction.originalH + dy, rect.height - sym.y));
+                el.style.width = sym.w + 'px';
+                el.style.height = sym.h + 'px';
+                ensureCanvasHeightForSymbol(sym);
+            }
+            drawArrows();
+        }, { passive: false });
+
+        window.addEventListener('pointerup', () => {
+            if (activeAction?.moved) saveUndo();
+            activeAction = null;
+        });
+        window.addEventListener('pointercancel', () => { activeAction = null; });
+
+        function syncSymbolTexts() {
+            symbols.forEach(sym => {
+                const el = document.getElementById(sym.id);
+                const textEl = el?.querySelector('.symbol-text');
+                if (textEl) sym.text = textEl.innerText.trim() || sym.text;
+            });
+        }
+
+        function escapeSvg(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[ch]));
+        }
+
+        function wrapSvgText(text, maxChars = 18) {
+            const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+            const lines = [];
+            let line = '';
+            words.forEach(word => {
+                const next = line ? line + ' ' + word : word;
+                if (next.length > maxChars && line) {
+                    lines.push(line);
+                    line = word;
+                } else {
+                    line = next;
+                }
+            });
+            if (line) lines.push(line);
+            return lines.slice(0, 4);
+        }
+
+        function symbolShapeSvg(sym) {
+            const x = sym.x, y = sym.y, w = sym.w, h = sym.h;
+            const fill = sym.color || '#dbeafe';
+            const stroke = '#2563eb';
+            if (sym.type === 'terminator') {
+                return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'decision') {
+                const points = `${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}`;
+                return `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'io-symbol') {
+                const skew = Math.min(18, w * 0.15);
+                const points = `${x + skew},${y} ${x + w},${y} ${x + w - skew},${y + h} ${x},${y + h}`;
+                return `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'preparation-symbol') {
+                const points = `${x + w * .18},${y} ${x + w * .82},${y} ${x + w},${y + h / 2} ${x + w * .82},${y + h} ${x + w * .18},${y + h} ${x},${y + h / 2}`;
+                return `<polygon points="${points}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'connector-symbol') {
+                return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'document-symbol') {
+                const wave = `${x},${y} H${x + w} V${y + h - 12} C${x + w * .7},${y + h + 8} ${x + w * .3},${y + h - 24} ${x},${y + h - 6} Z`;
+                return `<path d="${wave}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+            }
+            if (sym.type === 'text-label') {
+                return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="rgba(255,255,255,0.75)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+            }
+            return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+        }
+
+        function generateFlowchartSvgDataUrl() {
+            syncSymbolTexts();
+            ensureCanvasHeightForAll();
+
+            const canvas = canvasEl();
+
+            let maxRight = 900;
+            let maxBottom = 520;
+
+            symbols.forEach(sym => {
+                maxRight = Math.max(maxRight, Math.ceil(sym.x + sym.w + 80));
+                maxBottom = Math.max(maxBottom, Math.ceil(sym.y + sym.h + 120));
+            });
+
+            arrows.forEach(a => {
+                const from = getSymbol(a.from);
+                const to = getSymbol(a.to);
+                if (!from || !to) return;
+
+                const p1 = getSymbolSidePoint(from, a.fromSide || 'auto', to, true);
+                const p2 = getSymbolSidePoint(to, a.toSide || 'auto', from, false);
+
+                maxRight = Math.max(maxRight, Math.ceil(p1.x + 80), Math.ceil(p2.x + 80));
+                maxBottom = Math.max(maxBottom, Math.ceil(p1.y + 120), Math.ceil(p2.y + 120));
+            });
+
+            const width = Math.max(
+                900,
+                Math.round(canvas.scrollWidth || canvas.offsetWidth || 900),
+                maxRight
+            );
+
+            const height = Math.max(
+                680,
+                Math.round(canvas.scrollHeight || canvas.offsetHeight || 680),
+                maxBottom
+            );
+
+            let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
+            svg += `<rect width="100%" height="100%" fill="#f8fbff"/>`;
+            svg += `<defs><marker id="ah-export" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#374151"/></marker></defs>`;
+
+            arrows.forEach(a => {
+                const from = getSymbol(a.from);
+                const to = getSymbol(a.to);
+                if (!from || !to) return;
+                const p1 = getSymbolSidePoint(from, a.fromSide || 'auto', to, true);
+                const p2 = getSymbolSidePoint(to, a.toSide || 'auto', from, false);
+                svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#374151" stroke-width="2.5" marker-end="url(#ah-export)"/>`;
+            });
+
+            symbols.forEach(sym => {
+                svg += symbolShapeSvg(sym);
+                const lines = wrapSvgText(sym.text, sym.type === 'decision' ? 14 : (sym.type === 'text-label' ? 10 : 18));
+                const lineHeight = 15;
+                const startY = sym.y + sym.h / 2 - ((lines.length - 1) * lineHeight) / 2 + 5;
+                lines.forEach((line, idx) => {
+                    svg += `<text x="${sym.x + sym.w / 2}" y="${startY + idx * lineHeight}" text-anchor="middle" dominant-baseline="middle" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2937">${escapeSvg(line)}</text>`;
+                });
+            });
+
+            if (!symbols.length) {
+                svg += `<text x="${width / 2}" y="${height / 2}" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#9ca3af">Belum ada flowchart</text>`;
+            }
+
+            svg += `</svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        function saveCanvasImage() {
+            const img = generateFlowchartSvgDataUrl();
+            const link = document.createElement('a');
+            link.download = 'flowchart.svg';
+            link.href = img;
+            link.click();
+        }
+
+        function getCanvasBase64() {
+            return Promise.resolve(generateFlowchartSvgDataUrl());
+        }
+
+        // GEMINI API melalui Cloudflare Worker (API Key tetap tersimpan di Worker)
+        const AI_ANALYZE_ENDPOINT = 'https://restless-block-5d8d.dindaatika852.workers.dev/api/analyze';
+
+        // ANALYSIS
+        async function runAnalysis() {
+            syncSymbolTexts();
+
+            const analyzeBtn = document.getElementById('btn-analyze');
+            if (analyzeBtn) {
+                analyzeBtn.disabled = true;
+                analyzeBtn.textContent = '⏳ Menganalisis...';
+            }
+
+            const good = [];
+            const fix = [];
+            const suggest = [];
+            const detail = [];
+            let score = 100;
+
+            const totalSymbols = symbols.length;
+            const totalArrows = arrows.length;
+            const soalKasusEl = document.getElementById('soal-kasus');
+            const soalKasus = soalKasusEl ? soalKasusEl.value.trim() : '';
+            const pc = document.getElementById('pseudocode-editor').value.trim();
+
+            const lower = value => String(value || '').toLowerCase().trim();
+            const clean = value => String(value || '').trim();
+            const allFlowText = symbols.map(s => s.text).join(' ');
+            const combinedWorkText = lower(allFlowText + ' ' + pc);
+
+            const isStartText = s => lower(s.text).includes('mulai') || lower(s.text).includes('start');
+            const isEndText = s => lower(s.text).includes('selesai') || lower(s.text).includes('end');
+            const isInputText = s => {
+                const t = lower(s.text);
+                return t.includes('input') || t.includes('masukkan') || t.includes('baca') || t.includes('isi ') || t.startsWith('isi');
+            };
+            const isOutputText = s => {
+                const t = lower(s.text);
+                return t.includes('output') || t.includes('tampilkan') || t.includes('cetak') || t.includes('hasil') || t.includes('munculkan') || t.includes('tersimpan');
+            };
+            const isProcessText = s => {
+                const t = lower(s.text);
+
+                return t.includes('proses') ||
+                    t.includes('hitung') ||
+                    t.includes('jumlah') ||
+                    t.includes('total') ||
+                    t.includes('rata') ||
+                    t.includes('luas') ||
+                    t.includes('keliling') ||
+                    t.includes('simpan') ||
+                    t.includes('simpan data') ||
+                    t.includes('masukkan ke') ||
+                    t.includes('set') ||
+                    t.includes('assign') ||
+                    t.includes('=');
+            }
+            const isDecisionText = s => {
+                const t = lower(s.text);
+                return t.includes('?') || t.includes('jika') || t.includes('apakah') || t.includes('lebih besar') ||
+                    t.includes('lebih kecil') || t.includes('sama dengan') || t.includes('>=') || t.includes('<=') || t.includes('>') || t.includes('<');
+            };
+
+            const hasStart = symbols.some(isStartText);
+            const hasEnd = symbols.some(isEndText);
+            const inputSymbols = symbols.filter(isInputText);
+            const outputSymbols = symbols.filter(isOutputText);
+            const processSymbols = symbols.filter(isProcessText);
+            const decisionSymbols = symbols.filter(s => s.type === 'decision' || isDecisionText(s));
+            const emptyTextSymbols = symbols.filter(s => clean(s.text).length === 0);
+            const tooShortSymbols = symbols.filter(s => clean(s.text).length > 0 && clean(s.text).length < 5);
+
+            const outgoing = {};
+            const incoming = {};
+            symbols.forEach(s => {
+                outgoing[s.id] = 0;
+                incoming[s.id] = 0;
+            });
+            arrows.forEach(a => {
+                if (outgoing[a.from] !== undefined) outgoing[a.from]++;
+                if (incoming[a.to] !== undefined) incoming[a.to]++;
+            });
+
+            const disconnected = symbols.filter(s => {
+                if (totalSymbols <= 1) return false;
+                const isStart = isStartText(s);
+                const isEnd = isEndText(s);
+                if (isStart) return outgoing[s.id] === 0;
+                if (isEnd) return incoming[s.id] === 0;
+                return incoming[s.id] === 0 || outgoing[s.id] === 0;
+            });
+
+            function minus(point) {
+                score -= point;
+                if (score < 0) score = 0;
+            }
+
+            function addDetail(label, value) {
+                detail.push({ label, value });
+            }
+
+            function checkRequiredConcept(label, requiredWords, suggestionText) {
+                const missingWords = requiredWords.filter(word => !combinedWorkText.includes(word));
+                if (missingWords.length === 0) {
+                    good.push('Flowchart dan pseudocode sudah memuat unsur penting untuk kasus ' + label + '.');
+                    return true;
+                }
+                minus(12);
+                fix.push('Flowchart atau pseudocode belum sesuai penuh dengan kasus ' + label + '. Unsur yang belum terlihat: ' + missingWords.join(', ') + '.');
+                suggest.push(suggestionText);
+                return false;
+            }
+
+            addDetail('Jumlah simbol', totalSymbols + ' simbol');
+            addDetail('Jumlah panah', totalArrows + ' koneksi');
+            addDetail('Soal/kasus', soalKasus ? 'Sudah diisi' : 'Belum diisi');
+
+            if (!soalKasus) {
+                minus(8);
+                fix.push('Studi kasus belum dipilih. Analisis belum bisa mencocokkan hasil praktik dengan masalah yang diminta.');
+                suggest.push('Isi kolom Soal/Kasus pada halaman Flowchart sebelum menekan tombol Analisis.');
+            } else {
+                good.push('Studi kasus sudah dipilih dan dipakai sebagai dasar analisis.');
+                addDetail('Kesesuaian dengan kasus', 'Sedang dianalisis AI...');
+
+                // AI Semantic Analysis melalui Cloudflare Worker + Gemini
+                let aiResult = null;
+                try {
+                    const response = await fetch(AI_ANALYZE_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            case_text: soalKasus,
+                            pseudocode: pc,
+                            flowchart: {
+                                symbols: symbols.map((sym, index) => ({
+                                    id: sym.id,
+                                    type: sym.type,
+                                    label: sym.text,
+                                    order: index + 1
+                                })),
+                                arrows: arrows.map(a => ({
+                                    from: a.from,
+                                    from_label: getSymbol(a.from)?.text || '',
+                                    from_side: a.fromSide || 'auto',
+                                    to: a.to,
+                                    to_label: getSymbol(a.to)?.text || '',
+                                    to_side: a.toSide || 'auto'
+                                }))
+                            }
+                        })
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.success || !data.result) {
+                        throw new Error(data.message || `Permintaan AI gagal (HTTP ${response.status}).`);
+                    }
+                    aiResult = data.result;
+                    console.info('Gemini Semantic Analysis berhasil:', { model: data.model, result: aiResult });
+                } catch (e) {
+                    console.error('Gemini Semantic Analysis gagal:', e);
+                    showToast('Analisis AI gagal: ' + (e.message || 'Periksa koneksi Worker.'), 'error');
+                }
+
+                if (aiResult) {
+                    // Update the detail entry we added
+                    const detailIdx = detail.findIndex(d => d.label === 'Kesesuaian dengan kasus');
+                    if (detailIdx >= 0) detail[detailIdx].value = aiResult.score + '% (Gemini AI)';
+                    else addDetail('Kesesuaian dengan kasus', aiResult.score + '% (Gemini AI)');
+
+                    if (aiResult.good) aiResult.good.forEach(g => good.push(g));
+                    if (aiResult.fix) aiResult.fix.forEach(f => fix.push(f));
+                    if (aiResult.suggest) aiResult.suggest.forEach(s => suggest.push(s));
+                    addDetail('Pemahaman kasus (AI)', aiResult.case_understanding + '/100');
+                    addDetail('Logika algoritma (AI)', aiResult.logic_score + '/100');
+                    addDetail('Kualitas pseudocode (AI)', aiResult.pseudocode_score + '/100');
+                    addDetail('Kualitas flowchart (AI)', aiResult.flowchart_score + '/100');
+                    addDetail('Konsistensi keduanya (AI)', aiResult.consistency_score + '/100');
+                    if (aiResult.summary) good.push('Ringkasan AI: ' + aiResult.summary);
+
+                    if (aiResult.score >= 55) {
+                        good.push('Isi flowchart/pseudocode sudah cukup sesuai dengan soal/kasus yang diberikan.');
+                    }
+                } else {
+                    // Fallback: simple keyword match (relaxed stopwords)
+                    const stopwords = new Set(['yang', 'dan', 'atau', 'dari', 'untuk', 'dengan', 'pada', 'dalam', 'adalah', 'sebuah', 'suatu', 'buat', 'buatlah', 'flowchart', 'pseudocode', 'algoritma', 'siswa', 'guru', 'kasus', 'soal', 'berupa', 'lalu', 'kemudian', 'akan', 'harus', 'diberikan', 'ditentukan', 'menjadi']);
+                    const words = lower(soalKasus).replace(/[.,;:!?()[\]{}"']/g, ' ').split(/\s+/).filter(Boolean);
+                    const keywords = [...new Set(words.filter(w => w.length >= 4 && !stopwords.has(w)))].slice(0, 14);
+                    let matchCount = 0;
+                    const missing = [];
+                    keywords.forEach(k => { if (combinedWorkText.includes(k)) matchCount++; else missing.push(k); });
+                    const percent = keywords.length ? Math.round((matchCount / keywords.length) * 100) : 0;
+                    const detailIdx = detail.findIndex(d => d.label === 'Kesesuaian dengan kasus');
+                    if (detailIdx >= 0) detail[detailIdx].value = percent + '% kata kunci cocok';
+
+                    if (keywords.length >= 3) {
+                        if (percent >= 45) {
+                            good.push('Isi flowchart/pseudocode sudah cukup sesuai dengan kata kunci pada soal/kasus.');
+                        } else {
+                            minus(12);
+                            fix.push('Isi flowchart/pseudocode belum cukup mencerminkan studi kasus yang dipilih.');
+                            suggest.push('Masukkan konsep penting dari soal ke simbol dan pseudocode. Kata yang belum tampak: ' + missing.slice(0, 5).join(', ') + '.');
+                        }
+                    }
+
+                    const soal = lower(soalKasus);
+                    if (soal.includes('luas persegi')) checkRequiredConcept('menghitung luas persegi', ['sisi', 'luas'], 'Alur: Mulai → input sisi → hitung luas = sisi × sisi → tampilkan luas → Selesai.');
+                    if (soal.includes('total belanja') || soal.includes('belanja')) checkRequiredConcept('menghitung total belanja', ['harga', 'total'], 'Alur: Mulai → input harga → hitung total → tampilkan total → Selesai.');
+                    if (soal.includes('rata-rata') || soal.includes('rata rata')) checkRequiredConcept('menghitung rata-rata', ['nilai', 'rata'], 'Alur: Mulai → input nilai → hitung rata-rata → tampilkan hasil → Selesai.');
+                    if (soal.includes('ganjil') || soal.includes('genap')) {
+                        checkRequiredConcept('menentukan ganjil/genap', ['bilangan'], 'Alur: input bilangan → cek bilangan MOD 2 = 0 → tampilkan Genap/Ganjil.');
+                        if (decisionSymbols.length === 0) { minus(10); fix.push('Kasus ganjil/genap membutuhkan simbol keputusan, tetapi belum ada.'); }
+                    }
+                    if (soal.includes('diskon')) {
+                        checkRequiredConcept('menghitung diskon', ['harga', 'diskon'], 'Alur: input harga & diskon → hitung potongan → tampilkan total bayar.');
+                        if (decisionSymbols.length === 0 && (soal.includes('jika') || soal.includes('apabila') || soal.includes('lebih'))) { minus(10); fix.push('Kasus diskon bersyarat membutuhkan simbol keputusan.'); }
+                    }
+                }
+            }
+
+            if (totalSymbols === 0) {
+                minus(100);
+                fix.push('Belum ada flowchart yang dibuat pada canvas.');
+                suggest.push('Buat flowchart terlebih dahulu mulai dari Mulai, Input, Proses, Output, sampai Selesai.');
+            } else {
+                if (hasStart) good.push('Flowchart sudah memiliki simbol Mulai.');
+                else { minus(10); fix.push('Flowchart belum memiliki simbol Mulai.'); suggest.push('Tambahkan simbol terminator dengan keterangan Mulai di bagian awal flowchart.'); }
+
+                if (hasEnd) good.push('Flowchart sudah memiliki simbol Selesai.');
+                else { minus(10); fix.push('Flowchart belum memiliki simbol Selesai.'); suggest.push('Tambahkan simbol terminator dengan keterangan Selesai di bagian akhir flowchart.'); }
+
+                if (inputSymbols.length > 0) good.push('Flowchart sudah memiliki bagian input.');
+                else { minus(10); fix.push('Bagian input belum terlihat jelas.'); suggest.push('Tambahkan langkah input sesuai data yang diminta pada soal/kasus.'); }
+
+                if (processSymbols.length > 0) good.push('Flowchart sudah memiliki proses pengolahan data.');
+                else { minus(10); fix.push('Bagian proses belum terlihat jelas.'); suggest.push('Tambahkan proses pengolahan sesuai kasus, misalnya perhitungan, pengecekan kondisi, atau pengolahan data.'); }
+
+                if (outputSymbols.length > 0) good.push('Flowchart sudah memiliki bagian output.');
+                else { minus(10); fix.push('Bagian output belum terlihat jelas.'); suggest.push('Tambahkan output sesuai hasil yang diminta pada soal/kasus.'); }
+
+                if (inputSymbols.length > 0 && processSymbols.length > 0 && outputSymbols.length > 0) good.push('Struktur Input, Proses, dan Output sudah lengkap.');
+                else { minus(5); fix.push('Struktur Input, Proses, dan Output belum lengkap.'); }
+
+                if (emptyTextSymbols.length > 0) {
+                    minus(10);
+                    fix.push('Ada ' + emptyTextSymbols.length + ' simbol yang belum memiliki keterangan.');
+                    suggest.push('Isi setiap simbol dengan keterangan yang jelas agar alurnya mudah dipahami.');
+                } else good.push('Semua simbol sudah memiliki keterangan.');
+
+                if (tooShortSymbols.length > 0) {
+                    minus(5);
+                    fix.push('Ada keterangan simbol yang masih terlalu singkat.');
+                    suggest.push('Gunakan keterangan yang lebih spesifik, misalnya bukan hanya "Proses", tetapi "Hitung total belanja".');
+                }
+
+                symbols.forEach(s => {
+                    const t = lower(s.text);
+
+                    if ((isStartText(s) || isEndText(s)) && s.type !== 'terminator') {
+                        minus(6);
+                        fix.push('Keterangan "' + clean(s.text) + '" seharusnya menggunakan simbol terminator.');
+                        suggest.push('Gunakan simbol terminator untuk Mulai dan Selesai.');
+                    }
+                    if ((isInputText(s) || isOutputText(s)) && s.type !== 'io-symbol') {
+                        minus(5);
+                        fix.push('Keterangan "' + clean(s.text) + '" sebaiknya menggunakan simbol Input/Output.');
+                        suggest.push('Gunakan simbol jajar genjang untuk langkah input atau output.');
+                    }
+                    if (isDecisionText(s) && s.type !== 'decision') {
+                        minus(8);
+                        fix.push('Keterangan "' + clean(s.text) + '" seharusnya menggunakan simbol keputusan.');
+                        suggest.push('Gunakan simbol belah ketupat untuk kondisi yang memiliki pilihan Ya atau Tidak.');
+                    }
+                    if (isProcessText(s) && s.type !== 'process' && s.type !== 'io-symbol' && s.type !== 'decision') {
+                        minus(5);
+                        fix.push('Keterangan "' + clean(s.text) + '" sebaiknya menggunakan simbol proses.');
+                        suggest.push('Gunakan simbol persegi panjang untuk proses pengolahan data.');
+                    }
+                    if (s.type === 'decision') {
+                        const out = outgoing[s.id] || 0;
+                        if (out < 2) {
+                            minus(10);
+                            fix.push('Simbol keputusan "' + clean(s.text) + '" belum memiliki dua jalur keluar.');
+                            suggest.push('Setiap simbol keputusan perlu memiliki dua cabang, yaitu Ya dan Tidak.');
+                        }
+                    }
+                    if (t === 'proses' || t === 'input/output' || t === 'kondisi?' || t === 'mulai/selesai') {
+                        minus(4);
+                        fix.push('Keterangan "' + clean(s.text) + '" masih berupa teks bawaan dan belum menjelaskan isi tugas.');
+                        suggest.push('Ganti teks bawaan dengan isi yang sesuai masalah, misalnya "Masukkan harga", "Hitung total", atau "Tampilkan total".');
+                    }
+                });
+
+                if (totalArrows > 0) good.push('Garis panah sudah digunakan untuk menghubungkan simbol.');
+                else { minus(12); fix.push('Belum ada garis panah penghubung antar simbol.'); suggest.push('Tambahkan panah untuk menunjukkan urutan alur dari satu langkah ke langkah berikutnya.'); }
+
+                if (totalSymbols > 1 && disconnected.length > 0) {
+                    minus(Math.min(20, disconnected.length * 5));
+                    fix.push('Ada ' + disconnected.length + ' simbol yang belum terhubung dengan alur secara lengkap.');
+                    suggest.push('Pastikan setiap simbol terhubung dengan panah, kecuali Mulai hanya keluar dan Selesai hanya masuk.');
+                } else if (totalSymbols > 1) good.push('Semua simbol utama terlihat sudah terhubung dalam alur.');
+
+                if (totalSymbols < 5) {
+                    minus(10);
+                    fix.push('Jumlah simbol masih terlalu sedikit untuk flowchart yang lengkap.');
+                    suggest.push('Minimal flowchart sederhana memiliki Mulai, Input, Proses, Output, dan Selesai.');
+                } else good.push('Jumlah simbol sudah cukup untuk membentuk alur dasar flowchart.');
+            }
+
+            if (pc.length > 10) {
+                good.push('Pseudocode sudah ditulis.');
+                if (/mulai|start/i.test(pc)) good.push('Pseudocode memiliki bagian awal.'); else { minus(4); fix.push('Pseudocode belum memiliki bagian MULAI.'); }
+                if (/input|masukkan|baca/i.test(pc)) good.push('Pseudocode memiliki perintah input.'); else { minus(5); fix.push('Pseudocode belum memiliki perintah INPUT.'); }
+                if (/output|tampilkan|cetak/i.test(pc)) good.push('Pseudocode memiliki perintah output.'); else { minus(5); fix.push('Pseudocode belum memiliki perintah OUTPUT.'); }
+                if (/selesai|end/i.test(pc)) good.push('Pseudocode memiliki bagian akhir.'); else { minus(4); fix.push('Pseudocode belum memiliki bagian SELESAI.'); }
+                if (/if|jika/i.test(pc)) {
+                    good.push('Pseudocode sudah memuat struktur percabangan.');
+                    if (/endif|end if|akhir jika/i.test(pc)) good.push('Struktur percabangan pada pseudocode sudah memiliki penutup.');
+                    else { minus(6); fix.push('Percabangan pada pseudocode belum ditutup dengan ENDIF atau Akhir Jika.'); suggest.push('Jika menggunakan IF, tutup percabangan dengan ENDIF agar strukturnya jelas.'); }
+                }
+                // Kesesuaian pseudocode dengan soal sudah ditangani oleh analisis AI di atas
+            } else {
+                minus(12);
+                fix.push('Pseudocode belum ditulis atau masih terlalu singkat.');
+                suggest.push('Tulis pseudocode yang mencakup MULAI, INPUT, PROSES, OUTPUT, dan SELESAI.');
+            }
+
+            score = aiResult ? Math.max(0, Math.min(100, Math.round(aiResult.score))) : Math.max(0, Math.min(100, Math.round(score)));
+            const category = getScoreCategory(score);
+            addDetail('Kategori', category);
+
+            if (fix.length === 0) fix.push('Tidak ditemukan kesalahan besar pada flowchart.');
+            if (suggest.length === 0) suggest.push('Flowchart dan pseudocode sudah baik. Periksa kembali kerapian posisi simbol, arah panah, dan kesesuaian dengan studi kasus.');
+
+            document.getElementById('analysis-results').classList.remove('hidden');
+
+            const scoreBar = document.getElementById('score-bar');
+            const scoreText = document.getElementById('score-text');
+            const scoreDetail = document.getElementById('score-detail');
+
+            if (scoreBar) scoreBar.style.width = score + '%';
+            if (scoreText) scoreText.textContent = 'Skor akhir: ' + score + '/100 (' + category + ')';
+            if (scoreDetail) {
+                scoreDetail.innerHTML = detail.map(item =>
+                    '<div class="bg-blue-50 rounded-lg px-3 py-2"><span class="font-semibold text-blue-700">' +
+                    escapeHtml(item.label) + ':</span> ' + escapeHtml(item.value) + '</div>'
+                ).join('');
+            }
+
+            document.getElementById('good-list').innerHTML = good.map(t => '<li>' + escapeHtml(t) + '</li>').join('');
+            document.getElementById('fix-list').innerHTML = fix.map(t => '<li>' + escapeHtml(t) + '</li>').join('');
+            document.getElementById('suggest-list').innerHTML = suggest.map(t => '<li>' + escapeHtml(t) + '</li>').join('');
+
+            window._lastAnalysis = { score, category, soal_kasus: soalKasus, good, fix, suggest, detail, ai_model: aiResult ? 'Gemini API' : 'Analisis lokal (fallback)' };
+
+            if (analyzeBtn) {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🔍 Analisis';
+            }
+        }
+
+        function getScoreCategory(score) {
+            if (score >= 85) return 'Sangat Baik';
+            if (score >= 70) return 'Baik';
+            if (score >= 55) return 'Cukup';
+            return 'Perlu Bimbingan';
+        }
+
+
+        // DATA SDK + LOCAL FALLBACK
+
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
