@@ -1742,6 +1742,9 @@ SELESAI"></textarea>
             const suggest = [];
             const detail = [];
             let score = 100;
+            // Simpan hasil AI pada scope runAnalysis agar dapat dipakai
+            // saat menghitung skor akhir, termasuk ketika fallback digunakan.
+            let aiResult = null;
 
             const totalSymbols = symbols.length;
             const totalArrows = arrows.length;
@@ -1850,7 +1853,6 @@ SELESAI"></textarea>
                 addDetail('Kesesuaian dengan kasus', 'Sedang dianalisis AI...');
 
                 // AI Semantic Analysis melalui Cloudflare Worker + Gemini
-                let aiResult = null;
                 try {
                     const response = await fetch(AI_ANALYZE_ENDPOINT, {
                         method: 'POST',
