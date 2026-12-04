@@ -2052,7 +2052,46 @@ SELESAI"></textarea>
                 suggest.push('Tulis pseudocode yang mencakup MULAI, INPUT, PROSES, OUTPUT, dan SELESAI.');
             }
 
-            score = aiResult ? Math.max(0, Math.min(100, Math.round(aiResult.score))) : Math.max(0, Math.min(100, Math.round(score)));
+            // Nilai lokal khusus untuk memeriksa kelengkapan struktur flowchart.
+            // Nilai ini tidak bergantung pada skor yang diberikan Gemini.
+            let structureScore = 100;
+            const structureIssues = [];
+            if (!hasStart) { structureScore -= 15; structureIssues.push('Tidak ada simbol Mulai'); }
+            if (!hasEnd) { structureScore -= 15; structureIssues.push('Tidak ada simbol Selesai'); }
+            if (inputSymbols.length === 0) { structureScore -= 10; structureIssues.push('Tidak ada Input'); }
+            if (processSymbols.length === 0) { structureScore -= 10; structureIssues.push('Tidak ada Proses'); }
+            if (outputSymbols.length === 0) { structureScore -= 10; structureIssues.push('Tidak ada Output'); }
+            if (totalArrows === 0) { structureScore -= 20; structureIssues.push('Tidak ada panah penghubung'); }
+            if (totalSymbols < 3) { structureScore -= 20; structureIssues.push('Jumlah simbol kurang dari 3'); }
+            if (disconnected.length > 0) {
+                structureScore -= Math.min(20, disconnected.length * 5);
+                structureIssues.push(disconnected.length + ' simbol belum terhubung dengan lengkap');
+            }
+            structureScore = Math.max(0, Math.min(100, Math.round(structureScore)));
+
+            let scoreCap = 100;
+            if (aiResult) {
+                // Gabungan: 70% penilaian semantik Gemini + 30% pemeriksaan struktur lokal.
+                score = Math.round((aiResult.score * 0.70) + (structureScore * 0.30));
+
+                // Batas maksimum mencegah struktur yang sangat tidak lengkap mendapat nilai tinggi.
+                if (totalSymbols < 3) scoreCap = Math.min(scoreCap, 50);
+                if (totalArrows === 0) scoreCap = Math.min(scoreCap, 45);
+                if (!hasStart || !hasEnd) scoreCap = Math.min(scoreCap, 60);
+                if (disconnected.length > 0) scoreCap = Math.min(scoreCap, 65);
+                score = Math.min(score, scoreCap);
+
+                addDetail('Skor AI (70%)', aiResult.score + '/100');
+                addDetail('Skor struktur lokal (30%)', structureScore + '/100');
+                addDetail('Batas maksimum struktural', scoreCap === 100 ? 'Tidak ada pembatas' : scoreCap + '/100');
+                if (structureIssues.length) {
+                    fix.push('Pemeriksaan struktur menemukan: ' + structureIssues.join('; ') + '.');
+                }
+            } else {
+                // Jika layanan AI gagal, gunakan penilaian lokal yang sudah berjalan.
+                score = Math.max(0, Math.min(100, Math.round(score)));
+            }
+
             const category = getScoreCategory(score);
             addDetail('Kategori', category);
 
